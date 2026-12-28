@@ -10,7 +10,7 @@ A personal expense/income tracker that runs **entirely on the device**, with no 
 - **Data lives in local storage** (zustand `persist`, key `personalcost-store`). Nothing leaves the phone.
 - **CI on every push to `main`/`master`:**
   - builds a signed APK and publishes it to the rolling **`apk`** release: `https://github.com/<owner>/PersonalCosts/releases/download/apk/personalcost.apk`
-  - deploys the PWA to `https://<owner>.github.io/PersonalCosts/`
+  - deploys GitHub Pages with the landing page at `https://<owner>.github.io/PersonalCosts/` and the PWA at `https://<owner>.github.io/PersonalCosts/app/` (the `landing/` folder is the root; `dist/` goes under `/app/`)
 
 ## How it works
 

@@ -1155,11 +1155,66 @@ button {
   transform: rotate(2deg) translateY(1.4rem);
 }
 
+/* ---------------- what's new ---------------- */
+
+.new-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(1.8rem, 5vw, 3.6rem);
+  align-items: center;
+}
+
+.new-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.new-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.15rem 1.25rem;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s var(--ease), border-color 0.3s;
+}
+
+.new-item:hover {
+  transform: translateX(-4px);
+  border-color: var(--caramel);
+}
+
+.new-item h3 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.new-item p {
+  color: var(--muted);
+  font-size: 0.87rem;
+  margin-top: 0.25rem;
+}
+
+.new-item .extra-ico {
+  margin-top: 0.15rem;
+}
+
+.new-media {
+  display: flex;
+  gap: clamp(0.6rem, 1.8vw, 1.2rem);
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: 0.5rem;
+}
+
 /* ---------------- extras ---------------- */
 
 .extras {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1.1rem;
 }
 
@@ -1875,9 +1930,21 @@ body.lb-open {
   }
 
   .why-grid,
-  .extras,
   .steps {
     grid-template-columns: 1fr;
+  }
+
+  .extras {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+
+  .new-grid {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+
+  .new-item:hover {
+    transform: none;
   }
 
   .demo-grid {
