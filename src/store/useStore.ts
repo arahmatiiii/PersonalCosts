@@ -62,7 +62,7 @@ export interface AppState {
 }
 
 export interface BackupData {
-  version: 2 | 3 | 4 | 5;
+  version: 2 | 3 | 4 | 5 | 6;
   transactions: Transaction[];
   banks: Bank[];
   tags: Tag[];
@@ -81,6 +81,16 @@ const defaultTags = (): Tag[] => [
 function nextColor(tags: Tag[]): string {
   const used = new Set(tags.map((t) => t.color));
   return TAG_COLORS.find((c) => !used.has(c)) ?? TAG_COLORS[tags.length % TAG_COLORS.length];
+}
+
+/** Older installment records did not have an amount; keep them editable with a zero default. */
+function normalizeInstallments(value: unknown): Installment[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((raw) => {
+    if (!raw || typeof raw !== "object") return [];
+    const item = raw as Installment;
+    return [{ ...item, amount: typeof item.amount === "number" ? item.amount : 0 }];
+  });
 }
 
 /** v1 → v2: banks become name + sender (placeholders dropped); the old 8 preset tags are replaced. */
@@ -103,6 +113,7 @@ export function migrate(persisted: unknown, version: number): unknown {
   }
   if (version < 3) s.tags = splitTagKinds((s.tags as Tag[] | undefined) ?? [], (s.transactions as Transaction[] | undefined) ?? []);
   if (version < 4) s.installments = Array.isArray(s.installments) ? s.installments : [];
+  if (version < 5) s.installments = normalizeInstallments(s.installments);
   return s;
 }
 
@@ -209,14 +220,14 @@ export const useStore = create<AppState>()(
           tags: d.version >= 3 ? d.tags : splitTagKinds(d.tags, d.transactions),
           settings: { ...DEFAULT_SETTINGS, ...d.settings },
           transfers: d.transfers ?? [],
-          installments: Array.isArray(d.installments) ? d.installments : [],
+          installments: normalizeInstallments(d.installments),
         }),
       showToast: (text, undo) => set({ toast: { id: Date.now(), text, undo } }),
       hideToast: () => set({ toast: null }),
     }),
     {
       name: "personalcost-store",
-      version: 4,
+      version: 5,
       migrate: (p, v) => migrate(p, v) as AppState,
       merge: (persisted, current) => {
         const p = persisted as Partial<AppState>;
@@ -224,7 +235,7 @@ export const useStore = create<AppState>()(
           ...current,
           ...p,
           settings: { ...DEFAULT_SETTINGS, ...p.settings },
-          installments: Array.isArray(p.installments) ? p.installments : current.installments,
+          installments: normalizeInstallments(Array.isArray(p.installments) ? p.installments : current.installments),
           activeTab: "home",
         };
       },
@@ -244,7 +255,7 @@ export const useStore = create<AppState>()(
 
 export function makeBackup(s: AppState): BackupData {
   return {
-    version: 5,
+    version: 6,
     transactions: s.transactions,
     banks: s.banks,
     tags: s.tags,

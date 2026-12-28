@@ -102,12 +102,13 @@ export async function drainCaptures(): Promise<void> {
   }
 }
 
-/** Keeps native in step with the store (senders, reminder, untagged count, tag buttons) and pulls new SMS. */
+/** Keeps native in step with the store (senders, reminders, untagged count, tag buttons) and pulls new SMS. */
 export function startNativeBridge(): () => void {
   if (!isNative) return () => {};
 
   let lastSenders = "";
   let lastReminder = "";
+  let lastInstallmentReminders = "";
   let lastCount = -1;
   let lastWidget = "";
   let lastOptions = "";
@@ -126,6 +127,23 @@ export function startNativeBridge(): () => void {
     if (rKey !== lastReminder) {
       lastReminder = rKey;
       PersonalCost.setReminder(reminder).catch(console.warn);
+    }
+    const installmentReminders = {
+      enabled: s.settings.installmentReminderEnabled ?? true,
+      hour: s.settings.installmentReminderHour ?? 9,
+      minute: s.settings.installmentReminderMinute ?? 0,
+      installments: s.installments.map((item) => ({
+        id: item.id,
+        bankName: item.bankName,
+        dueDay: item.dueDay,
+        remaining: item.remaining,
+        amountLabel: item.amount > 0 ? formatToman(item.amount) : "",
+      })),
+    };
+    const installmentKey = JSON.stringify(installmentReminders);
+    if (installmentKey !== lastInstallmentReminders) {
+      lastInstallmentReminders = installmentKey;
+      PersonalCost.setInstallmentReminders(installmentReminders).catch(console.warn);
     }
     const count = s.transactions.filter((t) => !t.tagged).length;
     if (count !== lastCount) {

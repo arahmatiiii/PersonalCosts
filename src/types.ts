@@ -40,12 +40,13 @@ export interface FundTransfer {
 
 /**
  * A monthly installment plan, kept separately from income and expense transactions.
- * `dueDay` is the recurring day of the month (1–31); counts are numbers of installments,
- * not money amounts.
+ * `dueDay` is the recurring day of the month (1–31), and `amount` is the monthly
+ * installment amount in Rial (displayed as Toman in the UI).
  */
 export interface Installment {
   id: string;
   bankName: string;
+  amount: number;
   dueDay: number;
   total: number;
   remaining: number;
@@ -98,6 +99,10 @@ export interface UserSettings {
   reminderHour: number;
   reminderMinute: number;
   reminderEnabled: boolean;
+  /** Android: a morning notification on each installment's due day. */
+  installmentReminderEnabled: boolean;
+  installmentReminderHour: number;
+  installmentReminderMinute: number;
   /** Local midnight of the last salary payday; Home and Stats start from it. null: calendar month. */
   salaryDate: number | null;
   /** Android: a heads-up notification with tag buttons as soon as a bank SMS arrives. */
@@ -108,6 +113,9 @@ export const DEFAULT_SETTINGS: UserSettings = {
   reminderHour: 22,
   reminderMinute: 0,
   reminderEnabled: true,
+  installmentReminderEnabled: true,
+  installmentReminderHour: 9,
+  installmentReminderMinute: 0,
   salaryDate: null,
   tagNotify: true,
 };
