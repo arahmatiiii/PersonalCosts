@@ -19,6 +19,15 @@ export interface WidgetData {
   untagged: number;
 }
 
+/** The small, native-side copy needed to remind about an installment while the app is closed. */
+export interface InstallmentReminderData {
+  id: string;
+  bankName: string;
+  dueDay: number;
+  remaining: number;
+  amountLabel: string;
+}
+
 /** What the SMS notification offers as one-tap buttons (most used first). */
 export interface TagOptions {
   enabled: boolean;
@@ -49,6 +58,12 @@ interface PersonalCostPlugin {
   /** One flow: SMS + notification permissions, then the battery-optimization exemption. */
   requestAll(): Promise<CaptureStatus>;
   setReminder(opts: { enabled: boolean; hour: number; minute: number }): Promise<void>;
+  setInstallmentReminders(opts: {
+    enabled: boolean;
+    hour: number;
+    minute: number;
+    installments: InstallmentReminderData[];
+  }): Promise<void>;
   setUntaggedCount(opts: { count: number }): Promise<void>;
   /** Pre-formatted texts for the home-screen widget. */
   setWidget(opts: WidgetData): Promise<void>;

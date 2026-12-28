@@ -5,6 +5,7 @@ import { installmentPercent, installmentStats, paidInstallments, parseInstallmen
 const item = (over: Partial<Installment> = {}): Installment => ({
   id: "one",
   bankName: "بانک نمونه",
+  amount: 1_000_000,
   dueDay: 10,
   total: 24,
   remaining: 18,
@@ -15,7 +16,7 @@ const item = (over: Partial<Installment> = {}): Installment => ({
 describe("installment progress", () => {
   it("calculates paid, remaining and progress without using transactions", () => {
     const first = item();
-    const finished = item({ id: "two", total: 12, remaining: 0 });
+    const finished = item({ id: "two", amount: 2_000_000, total: 12, remaining: 0 });
     expect(paidInstallments(first)).toBe(6);
     expect(installmentPercent(first)).toBe(25);
     expect(installmentPercent(finished)).toBe(100);
@@ -24,6 +25,7 @@ describe("installment progress", () => {
       total: 36,
       paid: 18,
       remaining: 18,
+      monthlyAmount: 1_000_000,
       active: 1,
       completed: 1,
       percent: 50,

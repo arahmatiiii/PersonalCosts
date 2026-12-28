@@ -27,6 +27,10 @@ public final class CaptureStore {
     private static final String KEY_REMINDER_ENABLED = "reminder_enabled";
     private static final String KEY_REMINDER_HOUR = "reminder_hour";
     private static final String KEY_REMINDER_MINUTE = "reminder_minute";
+    private static final String KEY_INSTALLMENT_REMINDER_ENABLED = "installment_reminder_enabled";
+    private static final String KEY_INSTALLMENT_REMINDER_HOUR = "installment_reminder_hour";
+    private static final String KEY_INSTALLMENT_REMINDER_MINUTE = "installment_reminder_minute";
+    private static final String KEY_INSTALLMENTS = "installments";
     private static final String KEY_UNTAGGED = "untagged_count";
     private static final String KEY_WIDGET = "widget";
     private static final String KEY_TAG_OPTIONS = "tag_options";
@@ -146,6 +150,36 @@ public final class CaptureStore {
 
     public static int reminderMinute(Context c) {
         return prefs(c).getInt(KEY_REMINDER_MINUTE, 0);
+    }
+
+    /** Installment reminder settings and the latest JS-side installment snapshot. */
+    public static void setInstallmentReminders(Context c, boolean enabled, int hour, int minute, JSONArray installments) {
+        prefs(c).edit()
+                .putBoolean(KEY_INSTALLMENT_REMINDER_ENABLED, enabled)
+                .putInt(KEY_INSTALLMENT_REMINDER_HOUR, hour)
+                .putInt(KEY_INSTALLMENT_REMINDER_MINUTE, minute)
+                .putString(KEY_INSTALLMENTS, installments == null ? "[]" : installments.toString())
+                .commit();
+    }
+
+    public static boolean installmentReminderEnabled(Context c) {
+        return prefs(c).getBoolean(KEY_INSTALLMENT_REMINDER_ENABLED, true);
+    }
+
+    public static int installmentReminderHour(Context c) {
+        return prefs(c).getInt(KEY_INSTALLMENT_REMINDER_HOUR, 9);
+    }
+
+    public static int installmentReminderMinute(Context c) {
+        return prefs(c).getInt(KEY_INSTALLMENT_REMINDER_MINUTE, 0);
+    }
+
+    public static JSONArray installments(Context c) {
+        try {
+            return new JSONArray(prefs(c).getString(KEY_INSTALLMENTS, "[]"));
+        } catch (JSONException ignored) {
+            return new JSONArray();
+        }
     }
 
     public static void setUntaggedCount(Context c, int count) {

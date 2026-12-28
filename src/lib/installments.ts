@@ -6,6 +6,7 @@ export interface InstallmentStats {
   total: number;
   paid: number;
   remaining: number;
+  monthlyAmount: number;
   active: number;
   completed: number;
   percent: number;
@@ -27,12 +28,14 @@ export function installmentStats(items: Installment[]): InstallmentStats {
   const total = items.reduce((sum, item) => sum + Math.max(0, item.total), 0);
   const paid = items.reduce((sum, item) => sum + paidInstallments(item), 0);
   const remaining = items.reduce((sum, item) => sum + Math.max(0, item.remaining), 0);
+  const monthlyAmount = items.reduce((sum, item) => sum + (item.remaining > 0 ? Math.max(0, item.amount ?? 0) : 0), 0);
   const completed = items.filter((item) => item.remaining <= 0).length;
   return {
     count: items.length,
     total,
     paid,
     remaining,
+    monthlyAmount,
     active: items.length - completed,
     completed,
     percent: total > 0 ? Math.min(100, Math.max(0, Math.round((paid / total) * 100))) : 0,

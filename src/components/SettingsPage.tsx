@@ -160,6 +160,60 @@ function SalaryDate() {
   );
 }
 
+function InstallmentReminder() {
+  const { settings, saveSettings } = useStore();
+  const enabled = settings.installmentReminderEnabled ?? true;
+  const hour = settings.installmentReminderHour ?? 9;
+  const minute = settings.installmentReminderMinute ?? 0;
+  return (
+    <div className="stack installment-reminder-settings">
+      <div className="row">
+        <label className="switch">
+          <input type="checkbox" checked={enabled} onChange={(e) => saveSettings({ installmentReminderEnabled: e.target.checked })} />
+          <span />
+        </label>
+        <span className="grow">
+          <div>یادآور سررسید قسط</div>
+          <div className="muted small">در اندروید، روز سررسید و ساعت انتخابی اعلان می‌دهد؛ در وب اعلان بومی ندارد.</div>
+        </span>
+      </div>
+      <div className="row">
+        <span className="muted small grow">ساعت یادآور</span>
+        <div className="time-pick">
+          <select
+            className="num"
+            value={hour}
+            disabled={!enabled}
+            aria-label="ساعت یادآور قسط"
+            onChange={(e) => saveSettings({ installmentReminderHour: Number(e.target.value) })}
+          >
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>
+                {pad(h)}
+              </option>
+            ))}
+          </select>
+          :
+          <select
+            className="num"
+            value={minute}
+            disabled={!enabled}
+            aria-label="دقیقه یادآور قسط"
+            onChange={(e) => saveSettings({ installmentReminderMinute: Number(e.target.value) })}
+          >
+            {[0, 15, 30, 45].includes(minute) ? null : <option value={minute}>{pad(minute)}</option>}
+            {[0, 15, 30, 45].map((m) => (
+              <option key={m} value={m}>
+                {pad(m)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Backup() {
   const importBackup = useStore((s) => s.importBackup);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -277,6 +331,10 @@ export default function SettingsPage() {
             </select>
           </div>
         </div>
+      </Section>
+
+      <Section title="یادآور سررسید قسط">
+        <InstallmentReminder />
       </Section>
 
       <Section title="تگ‌های هزینه">

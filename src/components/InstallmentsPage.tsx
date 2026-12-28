@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { faNum } from "../lib/format";
 import { installmentPercent, installmentStats, paidInstallments } from "../lib/installments";
 import { useStore } from "../store/useStore";
+import Amount from "./Amount";
 import InstallmentSheet from "./InstallmentSheet";
 
 export default function InstallmentsPage() {
@@ -24,7 +25,7 @@ export default function InstallmentsPage() {
         </button>
       </div>
       <p className="muted small installment-intro">
-        برای پیگیری قسط‌های ماهانه؛ این بخش به درآمد و هزینه‌ها ربطی ندارد و فقط تعداد قسط‌ها را نگهداری می‌کند.
+        برای پیگیری قسط‌های ماهانه؛ این بخش به درآمد و هزینه‌ها ربطی ندارد و مبلغ و تعداد قسط‌ها را جدا نگه می‌دارد.
       </p>
 
       {installments.length > 0 ? (
@@ -58,6 +59,10 @@ export default function InstallmentsPage() {
                   {faNum(stats.completed)} <small>از {faNum(stats.count)}</small>
                 </b>
               </div>
+              <div className="stat wide">
+                <span className="muted small">مبلغ ماهانه‌ی اقساط فعال</span>
+                <Amount rial={stats.monthlyAmount} />
+              </div>
             </div>
           </section>
 
@@ -86,6 +91,10 @@ export default function InstallmentsPage() {
                         <span className="muted small">سررسید ماهانه: روز {faNum(item.dueDay)}</span>
                       </span>
                       <Pencil size={17} className="muted" />
+                    </div>
+                    <div className="installment-card-amount">
+                      <span className="muted small">مبلغ هر قسط</span>
+                      {item.amount > 0 ? <Amount rial={item.amount} /> : <span className="muted small">ثبت نشده</span>}
                     </div>
                     <div className="installment-card-numbers">
                       <span>
@@ -124,7 +133,7 @@ export default function InstallmentsPage() {
             <Landmark size={20} />
           </span>
           <b>هنوز قسطی ثبت نشده</b>
-          <span>نام بانک، روز سررسید و تعداد قسط‌ها را وارد کن تا آمارش اینجا باشد.</span>
+          <span>نام بانک، مبلغ، روز سررسید و تعداد قسط‌ها را وارد کن تا آمارش اینجا باشد.</span>
           <button type="button" className="btn btn-primary" onClick={() => setSheet("new")}>
             <Plus size={18} /> افزودن اولین قسط
           </button>

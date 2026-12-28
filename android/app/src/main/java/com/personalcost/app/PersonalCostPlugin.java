@@ -136,6 +136,17 @@ public class PersonalCostPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setInstallmentReminders(PluginCall call) {
+        CaptureStore.setInstallmentReminders(ctx(),
+                call.getBoolean("enabled", true),
+                call.getInt("hour", 9),
+                call.getInt("minute", 0),
+                call.getArray("installments", new JSArray()));
+        InstallmentReminderReceiver.schedule(ctx());
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setWidget(PluginCall call) {
         CaptureStore.setWidget(ctx(), call.getData());
         SpendWidget.refresh(ctx());
