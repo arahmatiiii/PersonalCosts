@@ -1,4 +1,4 @@
-import { BarChart3, History, Home, Settings } from "lucide-react";
+import { BarChart3, CreditCard, History, Home, Settings } from "lucide-react";
 import { faNum } from "../lib/format";
 import { useStore, type TabId } from "../store/useStore";
 
@@ -6,6 +6,7 @@ const tabs: { id: TabId; label: string; icon: typeof Home }[] = [
   { id: "home", label: "خانه", icon: Home },
   { id: "history", label: "تاریخچه", icon: History },
   { id: "stats", label: "آمار", icon: BarChart3 },
+  { id: "installments", label: "اقساط", icon: CreditCard },
   { id: "settings", label: "تنظیمات", icon: Settings },
 ];
 

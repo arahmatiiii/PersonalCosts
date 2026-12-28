@@ -6,5 +6,7 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 // (any repo name / sub-path) and inside the Capacitor Android WebView.
 export default defineConfig({
   base: "./",
+  // The sandbox preview is served through a generated preview hostname.
+  server: { host: "0.0.0.0", allowedHosts: true },
   plugins: [react(), viteSingleFile()],
 });

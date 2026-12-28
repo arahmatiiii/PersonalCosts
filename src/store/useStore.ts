@@ -2,9 +2,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Merge } from "../lib/ingest";
 import { newId } from "../lib/id";
-import { DEFAULT_SETTINGS, TAG_COLORS, type Bank, type FundTransfer, type SmsRule, type Tag, type TagKind, type Transaction, type UnreadSms, type UserSettings } from "../types";
+import { DEFAULT_SETTINGS, TAG_COLORS, type Bank, type FundTransfer, type Installment, type SmsRule, type Tag, type TagKind, type Transaction, type UnreadSms, type UserSettings } from "../types";
 
-export type TabId = "home" | "history" | "stats" | "settings";
+export type TabId = "home" | "history" | "stats" | "installments" | "settings";
 
 export interface Toast {
   id: number;
@@ -21,6 +21,8 @@ export interface AppState {
   /** SMS from known banks that couldn't be read yet (newest first). */
   unread: UnreadSms[];
   transfers: FundTransfer[];
+  /** Monthly installment plans; deliberately independent from transactions. */
+  installments: Installment[];
   toast: Toast | null;
 
   setActiveTab: (t: TabId) => void;
@@ -37,6 +39,10 @@ export interface AppState {
 
   addTransfer: (t: Omit<FundTransfer, "id">) => void;
   deleteTransfer: (id: string) => void;
+
+  addInstallment: (item: Installment) => void;
+  updateInstallment: (id: string, patch: Partial<Omit<Installment, "id">>) => void;
+  deleteInstallment: (id: string) => void;
 
   addBank: (name: string, sender: string) => void;
   deleteBank: (id: string) => void;
@@ -56,12 +62,14 @@ export interface AppState {
 }
 
 export interface BackupData {
-  version: 2 | 3 | 4;
+  version: 2 | 3 | 4 | 5;
   transactions: Transaction[];
   banks: Bank[];
   tags: Tag[];
   settings: UserSettings;
   transfers?: FundTransfer[];
+  /** Optional so backups made by older versions still restore correctly. */
+  installments?: Installment[];
 }
 
 const defaultTags = (): Tag[] => [
@@ -94,6 +102,7 @@ export function migrate(persisted: unknown, version: number): unknown {
     delete s.captureAll;
   }
   if (version < 3) s.tags = splitTagKinds((s.tags as Tag[] | undefined) ?? [], (s.transactions as Transaction[] | undefined) ?? []);
+  if (version < 4) s.installments = Array.isArray(s.installments) ? s.installments : [];
   return s;
 }
 
@@ -125,6 +134,7 @@ export const useStore = create<AppState>()(
       settings: DEFAULT_SETTINGS,
       unread: [],
       transfers: [],
+      installments: [],
       toast: null,
 
       setActiveTab: (activeTab) => set({ activeTab }),
@@ -169,6 +179,11 @@ export const useStore = create<AppState>()(
       addTransfer: (t) => set((s) => ({ transfers: [{ ...t, id: newId() }, ...s.transfers] })),
       deleteTransfer: (id) => set((s) => ({ transfers: s.transfers.filter((t) => t.id !== id) })),
 
+      addInstallment: (item) => set((s) => ({ installments: [item, ...s.installments] })),
+      updateInstallment: (id, patch) =>
+        set((s) => ({ installments: s.installments.map((item) => (item.id === id ? { ...item, ...patch } : item)) })),
+      deleteInstallment: (id) => set((s) => ({ installments: s.installments.filter((item) => item.id !== id) })),
+
       addBank: (name, sender) => set((s) => ({ banks: [...s.banks, { id: newId(), name, sender }] })),
       deleteBank: (id) => set((s) => ({ banks: s.banks.filter((b) => b.id !== id), unread: s.unread.filter((u) => u.bankId !== id) })),
       addBankRule: (bankId, rule) => set((s) => ({ banks: s.banks.map((b) => (b.id === bankId ? { ...b, rules: [rule, ...(b.rules ?? [])] } : b)) })),
@@ -194,17 +209,24 @@ export const useStore = create<AppState>()(
           tags: d.version >= 3 ? d.tags : splitTagKinds(d.tags, d.transactions),
           settings: { ...DEFAULT_SETTINGS, ...d.settings },
           transfers: d.transfers ?? [],
+          installments: Array.isArray(d.installments) ? d.installments : [],
         }),
       showToast: (text, undo) => set({ toast: { id: Date.now(), text, undo } }),
       hideToast: () => set({ toast: null }),
     }),
     {
       name: "personalcost-store",
-      version: 3,
+      version: 4,
       migrate: (p, v) => migrate(p, v) as AppState,
       merge: (persisted, current) => {
         const p = persisted as Partial<AppState>;
-        return { ...current, ...p, settings: { ...DEFAULT_SETTINGS, ...p.settings }, activeTab: "home" };
+        return {
+          ...current,
+          ...p,
+          settings: { ...DEFAULT_SETTINGS, ...p.settings },
+          installments: Array.isArray(p.installments) ? p.installments : current.installments,
+          activeTab: "home",
+        };
       },
       // activeTab is not persisted: the app always opens on Home.
       partialize: (s) => ({
@@ -214,11 +236,20 @@ export const useStore = create<AppState>()(
         settings: s.settings,
         unread: s.unread,
         transfers: s.transfers,
+        installments: s.installments,
       }),
     },
   ),
 );
 
 export function makeBackup(s: AppState): BackupData {
-  return { version: 4, transactions: s.transactions, banks: s.banks, tags: s.tags, settings: s.settings, transfers: s.transfers };
+  return {
+    version: 5,
+    transactions: s.transactions,
+    banks: s.banks,
+    tags: s.tags,
+    settings: s.settings,
+    transfers: s.transfers,
+    installments: s.installments,
+  };
 }
