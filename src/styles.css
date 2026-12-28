@@ -481,3 +481,46 @@ button.card:active { transform: scale(.985); }
 .chip:disabled { opacity: .35; }
 .link-btn svg { vertical-align: -2px; }
 .salary-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- installments ---------- */
+.installment-page-head { align-items: center; }
+.installment-add { height: 40px; padding: 0 12px; font-size: 0.85rem; }
+.installment-intro { margin: -12px 6px 0; }
+.installment-overview { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.installment-overview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.installment-overview-head > span { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.installment-overview-head > b { color: var(--primary); font-size: 1.15rem; }
+.installment-overview .bar-fill, .installment-card .bar-fill { background: var(--primary); }
+.installment-overview .stat-grid { gap: 10px; }
+.installment-overview .stat b { color: var(--fg); font-size: 1.15rem; }
+.installment-overview .stat b small { color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+.installment-list { gap: 12px; }
+.installment-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; text-align: inherit; }
+.installment-card-top { display: flex; align-items: center; gap: 12px; }
+.installment-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); flex: none; }
+.installment-card-top .grow > span { display: block; }
+.installment-bank { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.installment-card-top .muted.small { margin-top: 2px; }
+.installment-card-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.installment-card-numbers > span { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.installment-card-numbers b { font-size: 1.15rem; line-height: 1.4; }
+.installment-card-numbers small { color: var(--muted); font-size: 0.75rem; }
+.installment-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.installment-empty { padding: 30px 20px; }
+.installment-empty > span:not(.onboard-icon) { max-width: 320px; }
+.installment-empty .btn { margin-top: 8px; }
+.installment-form { gap: 16px; }
+.installment-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.installment-field > span { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.installment-field input { text-align: center; }
+.installment-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+.installment-form-grid .installment-field:last-child { grid-column: 1 / -1; }
+
+/* Five tabs stay usable on small Android screens. */
+.nav { max-width: calc(100% - 24px); }
+.nav button { padding: 0 12px; }
+@media (max-width: 380px) {
+  .nav { gap: 2px; padding: 5px; }
+  .nav button { padding: 0 8px; gap: 5px; font-size: 0.8rem; }
+  .nav button svg { width: 18px; height: 18px; }
+}

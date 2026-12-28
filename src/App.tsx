@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import BottomNav from "./components/BottomNav";
 import HistoryPage from "./components/HistoryPage";
 import HomePage from "./components/HomePage";
+import InstallmentsPage from "./components/InstallmentsPage";
 import SettingsPage from "./components/SettingsPage";
 import StatsPage from "./components/StatsPage";
 import Toast from "./components/Toast";
@@ -23,7 +24,17 @@ export default function App() {
   return (
     <>
       <main className="content" key={activeTab}>
-        {activeTab === "history" ? <HistoryPage /> : activeTab === "stats" ? <StatsPage /> : activeTab === "settings" ? <SettingsPage /> : <HomePage />}
+        {activeTab === "history" ? (
+          <HistoryPage />
+        ) : activeTab === "stats" ? (
+          <StatsPage />
+        ) : activeTab === "installments" ? (
+          <InstallmentsPage />
+        ) : activeTab === "settings" ? (
+          <SettingsPage />
+        ) : (
+          <HomePage />
+        )}
       </main>
       <Toast />
       <BottomNav />

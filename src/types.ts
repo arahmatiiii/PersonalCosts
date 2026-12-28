@@ -38,6 +38,20 @@ export interface FundTransfer {
   note: string | null;
 }
 
+/**
+ * A monthly installment plan, kept separately from income and expense transactions.
+ * `dueDay` is the recurring day of the month (1–31); counts are numbers of installments,
+ * not money amounts.
+ */
+export interface Installment {
+  id: string;
+  bankName: string;
+  dueDay: number;
+  total: number;
+  remaining: number;
+  createdAt: number;
+}
+
 /** A bank is just a name and the SMS sender number its messages come from. */
 export interface Bank {
   id: string;
